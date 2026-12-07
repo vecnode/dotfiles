@@ -5,6 +5,8 @@ set -Eeuo pipefail
 readonly SCRIPT_NAME="${0##*/}"
 # Default repo root = directory containing this script (works for ~/dotfiles, ~/.dotfiles, etc.)
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)}"
+# Dotfiles for disposable Vagrant VMs: common/ plus the per-distro bashrc fragment.
+VAGRANT_DIR_REL="vagrant"
 
 # Set once at startup by detect_target_os() — use these for all install decisions.
 DOTFILES_OS_KERNEL=""
@@ -176,9 +178,9 @@ main() {
 
   require_directory "$REPO_DIR"
 
-  require_file "$REPO_DIR/common/.bashrc"
-  require_file "$REPO_DIR/common/.vimrc"
-  require_file "$REPO_DIR/common/.gitconfig"
+  require_file "$REPO_DIR/$VAGRANT_DIR_REL/common/.bashrc"
+  require_file "$REPO_DIR/$VAGRANT_DIR_REL/common/.vimrc"
+  require_file "$REPO_DIR/$VAGRANT_DIR_REL/common/.gitconfig"
 
   if is_arch; then
     check_sudo
@@ -192,18 +194,18 @@ main() {
 
   ensure_vim_dirs
 
-  link_into_home "common/.bashrc" ".bashrc"
-  link_into_home "common/.vimrc" ".vimrc"
-  link_into_home "common/.gitconfig" ".gitconfig"
+  link_into_home "$VAGRANT_DIR_REL/common/.bashrc" ".bashrc"
+  link_into_home "$VAGRANT_DIR_REL/common/.vimrc" ".vimrc"
+  link_into_home "$VAGRANT_DIR_REL/common/.gitconfig" ".gitconfig"
 
   if is_arch; then
-    require_file "$REPO_DIR/arch-linux/.bashrc_arch"
-    link_into_home "arch-linux/.bashrc_arch" ".bashrc_arch"
+    require_file "$REPO_DIR/$VAGRANT_DIR_REL/arch-linux/.bashrc_arch"
+    link_into_home "$VAGRANT_DIR_REL/arch-linux/.bashrc_arch" ".bashrc_arch"
   fi
 
   if is_ubuntu; then
-    require_file "$REPO_DIR/ubuntu-linux/.bashrc_ubuntu"
-    link_into_home "ubuntu-linux/.bashrc_ubuntu" ".bashrc_ubuntu"
+    require_file "$REPO_DIR/$VAGRANT_DIR_REL/ubuntu-linux/.bashrc_ubuntu"
+    link_into_home "$VAGRANT_DIR_REL/ubuntu-linux/.bashrc_ubuntu" ".bashrc_ubuntu"
   fi
 
   log_info "Dotfiles installed successfully."
